@@ -28,7 +28,17 @@ const FRUITS = Array.of({n:'APPLE',t:'apple',b:0.74,s:0.09,sc:1.0},{n:'MELON',t:
 const GRAVS = Array.of({n:'ZERO-G',v:0},{n:'MOON',v:0.06},{n:'EARTH',v:0.13},{n:'HEAVY',v:0.24}), RAINS = Array.of({n:'OFF',v:0},{n:'LOW',v:0.4},{n:'NORMAL',v:1.0},{n:'TURBO',v:2.0});
 
 let fi = 0, gi = 2, ri = 2, bm = 1.0, mo = false, ms = 0, r = 5, x = 40, y = 10, vx = 0.5, vy = 0, sq = 1.0, sv = 0;
-let score = 0, best = Number(localStorage.getItem('hf_best') || 0), combo = 1, ct = 0, tx = 50, ty = 15, parts = Array(0), pops = Array(0), wave = null, tick = 0;
+function getBest() {
+  try { const v = localStorage.getItem('hf_best'); if (v) return Number(v); } catch (e) {}
+  const m = document.cookie.match(/hf_best=(\d+)/);
+  return m ? Number(m.at(1)) : 0;
+}
+function saveBest(v) {
+  try { localStorage.setItem('hf_best', String(v)); } catch (e) {}
+  document.cookie = `hf_best=${v};max-age=31536000;path=/`;
+}
+let score = 0, best = getBest(), combo = 1, ct = 0, tx = 50, ty = 15, parts = Array(0), pops = Array(0), wave = null, tick = 0;
+
 
 function initGrid() {
   cvs.width = window.innerWidth; cvs.height = window.innerHeight;
@@ -114,7 +124,8 @@ function loop(now) {
     if (vy === 0) vx *= 0.96;
     if (((x - tx) / (rx + 4.5)) ** 2 + ((y - ty) / (ry + 2.5)) ** 2 <= 1.0) {
       const pts = 100 * combo; score += pts; combo = Math.min(10, combo + 1); ct = 4.0; sv += 0.25;
-      if (score > best) { best = score; localStorage.setItem('hf_best', best); }
+      if (score > best) { best = score; saveBest(best); }
+
       sfx('coin', combo); pops.push({x: tx, y: ty - 2, txt: `+${pts}!`, life: 42}); wave = {x: tx, y: ty, r: 1.0}; burst(tx, ty, 22, 4);
       tx = 18 + Math.random() * (W - 36); ty = 10 + Math.random() * (GY - 17);
     }

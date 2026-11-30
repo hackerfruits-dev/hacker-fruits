@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>HACKER FRUITS</title>
-<style>*{margin:0;padding:0;overflow:hidden;background:#000}canvas{display:block}</style>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HACKER FRUITS</title>
+<style>*{margin:0;padding:0;overflow:hidden;background:#000;touch-action:none}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas><script>
 const cvs = document.getElementById('c'), ctx = cvs.getContext('2d', {alpha: false});
-window.onerror = (m, s, l) => { ctx.fillStyle='#000'; ctx.fillRect(0,0,999,200); ctx.fillStyle='#f55'; ctx.font='18px Consolas'; ctx.fillText(`ERR L${l}: ${m}`,20,40); };
-
 let actx = null;
 function sfx(type, val = 0) {
   if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -16,48 +16,35 @@ function sfx(type, val = 0) {
   else { o.type = 'square'; o.frequency.setValueAtTime(620, t); o.frequency.setValueAtTime(880, t + 0.03); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06); o.start(t); o.stop(t + 0.06); }
 }
 
-const CW = 9, CH = 16;
-let W = 80, H = 30, GY = 29, br = 5, drops = Array(0), spds = Array(0), grid = Array(0);
+let CW = 9, CH = 16, W = 80, H = 30, GY = 29, br = 5, drops = Array(0), spds = Array(0), grid = Array(0);
 const mp = (r0, dr, g0, dg, b0, db, sp) => Array.from({length: 8}, (_, i) => {
   const t = i / 7, s = (t ** 6) * sp;
-  return `rgb(${Math.min(255, (r0 + dr*t + s)|0)},${Math.min(255, (g0 + dg*t + s)|0)},${Math.min(255, (b0 + db*t + s)|0)})`;
+  return `rgb(${Math.min(255,(r0+dr*t+s)|0)},${Math.min(255,(g0+dg*t+s)|0)},${Math.min(255,(b0+db*t+s)|0)})`;
 });
-const BASE = ['#000000', '#00320f', '#006e19', '#00b92d', '#ffd728', '#b48232', '#00dc5a', '#fffa96'];
-const PALS = {
-  apple: mp(115, 140, 8, 22, 12, 18, 140), orange: mp(155, 100, 55, 85, 5, 15, 120),
-  lemon: mp(155, 100, 140, 115, 10, 25, 130), pear: mp(110, 105, 135, 115, 15, 30, 120),
-  melon: [...Array.from({length: 4}, (_, i) => `rgb(${45 + 75*(i>>1)},${145 + 35*i},${35 + 45*(i>>1)})`), ...Array.from({length: 4}, (_, i) => `rgb(${10 + 20*i},${70 + 25*i},${15 + 20*i})`)]
-};
-const FRUITS = [
-  {n: 'APPLE', t: 'apple', b: 0.74, s: 0.09, sc: 1.00}, {n: 'MELON', t: 'melon', b: 0.58, s: 0.06, sc: 1.28},
-  {n: 'ORANGE', t: 'orange', b: 0.84, s: 0.10, sc: 0.92}, {n: 'LEMON', t: 'lemon', b: 0.80, s: 0.09, sc: 0.88}, {n: 'PEAR', t: 'pear', b: 0.66, s: 0.12, sc: 1.05}
-];
-const GRAVS = [{n: 'ZERO-G', v: 0}, {n: 'MOON', v: 0.06}, {n: 'EARTH', v: 0.13}, {n: 'HEAVY', v: 0.24}];
-const RAINS = [{n: 'OFF', v: 0}, {n: 'LOW', v: 0.4}, {n: 'NORMAL', v: 1.0}, {n: 'TURBO', v: 2.0}];
-let fi = 0, gi = 2, ri = 2, bm = 1.0, mo = false, ms = 0;
-let r = 5, x = 40, y = 10, vx = 0.5, vy = 0, sq = 1.0, sv = 0;
-let score = 0, best = Number(localStorage.getItem('hf_best') || 0), combo = 1, ct = 0;
-let tx = 50, ty = 15, parts = Array(0), pops = Array(0), wave = null, tick = 0;
+const BASE = Array.of('#000000','#00320f','#006e19','#00b92d','#ffd728','#b48232','#00dc5a','#fffa96');
+const PALS = { apple: mp(115,140,8,22,12,18,140), orange: mp(155,100,55,85,5,15,120), lemon: mp(155,100,140,115,10,25,130), pear: mp(110,105,135,115,15,30,120),
+  melon: Array.from({length: 4}, (_, i) => `rgb(${45+75*(i>>1)},${145+35*i},${35+45*(i>>1)})`).concat(Array.from({length: 4}, (_, i) => `rgb(${10+20*i},${70+25*i},${15+20*i})`)) };
+const FRUITS = Array.of({n:'APPLE',t:'apple',b:0.74,s:0.09,sc:1.0},{n:'MELON',t:'melon',b:0.58,s:0.06,sc:1.28},{n:'ORANGE',t:'orange',b:0.84,s:0.1,sc:0.92},{n:'LEMON',t:'lemon',b:0.8,s:0.09,sc:0.88},{n:'PEAR',t:'pear',b:0.66,s:0.12,sc:1.05});
+const GRAVS = Array.of({n:'ZERO-G',v:0},{n:'MOON',v:0.06},{n:'EARTH',v:0.13},{n:'HEAVY',v:0.24}), RAINS = Array.of({n:'OFF',v:0},{n:'LOW',v:0.4},{n:'NORMAL',v:1.0},{n:'TURBO',v:2.0});
+
+let fi = 0, gi = 2, ri = 2, bm = 1.0, mo = false, ms = 0, r = 5, x = 40, y = 10, vx = 0.5, vy = 0, sq = 1.0, sv = 0;
+let score = 0, best = Number(localStorage.getItem('hf_best') || 0), combo = 1, ct = 0, tx = 50, ty = 15, parts = Array(0), pops = Array(0), wave = null, tick = 0;
 
 function initGrid() {
   cvs.width = window.innerWidth; cvs.height = window.innerHeight;
-  W = Math.max(60, Math.floor(cvs.width / CW)); H = Math.max(24, Math.floor(cvs.height / CH));
+  const mob = cvs.width < 700; CW = mob ? 6 : 9; CH = mob ? 11 : 16;
+  W = Math.max(48, Math.floor(cvs.width / CW)); H = Math.max(24, Math.floor(cvs.height / CH));
   GY = H - 1; br = Math.max(4.5, H * 0.14); r = br * FRUITS[fi].sc;
   drops = Array.from({length: W}, () => Math.floor(Math.random() * -H));
-  spds = Array.from({length: W}, () => (0.35 + (Math.random() * 0.45)));
-  grid = Array.from({length: H}, () => Array.from({length: W}, () => (Math.random() > 0.5 ? '1' : '0')));
-  tx = Math.min(W - 22, Math.max(22, tx)); ty = Math.min(GY - 7, Math.max(8, ty));
+  spds = Array.from({length: W}, () => 0.35 + Math.random() * 0.45);
+  grid = Array.from({length: H}, () => Array.from({length: W}, () => Math.random() > 0.5 ? '1' : '0'));
+  tx = Math.min(W - 18, Math.max(18, tx)); ty = Math.min(GY - 7, Math.max(10, ty));
 }
-initGrid(); x = W / 2; y = r + 6;
-window.addEventListener('resize', initGrid);
-
+initGrid(); x = W / 2; y = r + 6; window.addEventListener('resize', initGrid);
 const keys = {};
-function setF(n) { fi = (n + 5) % 5; r = br * FRUITS[fi].sc; sq = 1.32; sv = -0.14; sfx('ui'); }
+function setF(n) { fi = (n + 5) % 5; r = br * FRUITS.at(fi).sc; sq = 1.32; sv = -0.14; sfx('ui'); }
 function burst(bx, by, n, col) {
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * 6.283, sp = 0.3 + Math.random() * 1.4;
-    parts.push({x: bx, y: by, vx: Math.cos(a) * sp * 1.8, vy: Math.sin(a) * sp, life: 14 + Math.floor(Math.random() * 14), col});
-  }
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = 0.3 + Math.random() * 1.4; parts.push({x: bx, y: by, vx: Math.cos(a)*sp*1.8, vy: Math.sin(a)*sp, life: 14 + Math.floor(Math.random()*14), col}); }
 }
 
 window.addEventListener('keydown', e => {
@@ -67,12 +54,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'KeyW' || e.code === 'ArrowUp') { ms = (ms + 3) % 4; sfx('ui'); }
     if (e.code === 'KeyS' || e.code === 'ArrowDown') { ms = (ms + 1) % 4; sfx('ui'); }
     const dl = (e.code === 'KeyA' || e.code === 'ArrowLeft') ? -1 : ((e.code === 'KeyD' || e.code === 'ArrowRight') ? 1 : 0);
-    if (dl) {
-      if (ms === 0) setF(fi + dl);
-      else if (ms === 1) { gi = (gi + dl + 4) % 4; sfx('ui'); }
-      else if (ms === 2) { bm = Math.round(Math.max(0.4, Math.min(1.4, bm + dl * 0.1)) * 10) / 10; sfx('ui'); }
-      else if (ms === 3) { ri = (ri + dl + 4) % 4; sfx('ui'); }
-    }
+    if (dl) { if (ms === 0) setF(fi + dl); else if (ms === 1) { gi = (gi + dl + 4) % 4; sfx('ui'); } else if (ms === 2) { bm = Math.round(Math.max(0.4, Math.min(1.4, bm + dl * 0.1)) * 10) / 10; sfx('ui'); } else if (ms === 3) { ri = (ri + dl + 4) % 4; sfx('ui'); } }
   } else {
     if (e.code === 'KeyF') setF(fi + 1);
     if (e.code.startsWith('Digit') && e.key >= '1' && e.key <= '5') setF(Number(e.key) - 1);
@@ -81,12 +63,28 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 
+let touchPt = null;
+cvs.addEventListener('touchstart', e => {
+  e.preventDefault(); const t = e.changedTouches.item(0), gx = t.clientX / CW, gy = t.clientY / CH;
+  if (gy < 10 && gx > W - 45) { mo = !mo; sfx('ui'); return; }
+  if (mo) {
+    if (gy < H / 2 - 2) { ms = (ms + 3) % 4; sfx('ui'); } else if (gy > H / 2 + 2) { ms = (ms + 1) % 4; sfx('ui'); }
+    else { const dl = gx < W / 2 ? -1 : 1; if (ms === 0) setF(fi + dl); else if (ms === 1) { gi = (gi + dl + 4) % 4; sfx('ui'); } else if (ms === 2) { bm = Math.round(Math.max(0.4, Math.min(1.4, bm + dl * 0.1)) * 10) / 10; sfx('ui'); } else if (ms === 3) { ri = (ri + dl + 4) % 4; sfx('ui'); } }
+    return;
+  }
+  touchPt = {x: gx, y: gy}; sfx('ui');
+}, {passive: false});
+cvs.addEventListener('touchmove', e => {
+  e.preventDefault(); if (!touchPt || mo) return;
+  const t = e.changedTouches.item(0), gx = t.clientX / CW, gy = t.clientY / CH;
+  vx = Math.max(-4.2, Math.min(4.2, vx + (gx - touchPt.x) * 0.14)); vy = Math.max(-4.5, Math.min(5.0, vy + (gy - touchPt.y) * 0.16));
+  if (gy < touchPt.y) { sv += 0.015; burst(x, y + r * sq, 1, 6); } touchPt = {x: gx, y: gy};
+}, {passive: false});
+cvs.addEventListener('touchend', () => { touchPt = null; });
 function drawBox(cBuf, aBuf, bx, by, lines, title) {
-  let bw = title.length + 6;
-  for (let i = 0; i < lines.length; i++) if (lines[i].length + 4 > bw) bw = lines[i].length + 4;
+  let bw = title.length + 6; for (let i = 0; i < lines.length; i++) if (lines[i].length + 4 > bw) bw = lines[i].length + 4;
   if (bx < 0 || by < 0 || bx + bw >= W || by + lines.length + 2 >= GY) return;
-  const top = (`+- ${title} ` + '-'.repeat(Math.max(0, bw - title.length - 5)) + '+').slice(0, bw);
-  const bot = ('+' + '-'.repeat(bw - 2) + '+').slice(0, bw);
+  const top = (`+- ${title} ` + '-'.repeat(Math.max(0, bw - title.length - 5)) + '+').slice(0, bw), bot = ('+' + '-'.repeat(bw - 2) + '+').slice(0, bw);
   for (let i = 0; i < bw; i++) { cBuf[by * W + bx + i] = top[i]; aBuf[by * W + bx + i] = 6; }
   for (let ri = 0; ri < lines.length; ri++) {
     const row = ('| ' + lines[ri].padEnd(bw - 4, ' ') + ' |').slice(0, bw);
@@ -94,12 +92,12 @@ function drawBox(cBuf, aBuf, bx, by, lines, title) {
   }
   for (let i = 0; i < bw; i++) { cBuf[(by + 1 + lines.length) * W + bx + i] = bot[i]; aBuf[(by + 1 + lines.length) * W + bx + i] = 6; }
 }
+
 let lastT = performance.now(), fps = 60, frames = 0, tf = lastT;
 function loop(now) {
   const dt = Math.min(2, (now - lastT) / 16.667); lastT = now; tick++;
-  const it = FRUITS[fi], gr = GRAVS[gi], bnc = Math.min(0.96, it.b * bm);
+  const it = FRUITS.at(fi), gr = GRAVS.at(gi), bnc = Math.min(0.96, it.b * bm);
   let rx = (r * 2.0) / Math.sqrt(sq), ry = r * sq;
-
   if (!mo) {
     if (keys['KeyW'] || keys['ArrowUp'] || keys['Space']) { vy -= 0.32 * dt; sv += 0.014 * dt; burst(x, y + ry, 1, 6); }
     if (keys['KeyS'] || keys['ArrowDown']) { vy += 0.36 * dt; sv -= 0.012 * dt; }
@@ -107,136 +105,74 @@ function loop(now) {
     if (keys['KeyD'] || keys['ArrowRight']) { vx += 0.25 * dt; sv -= 0.010 * dt; }
     vx = Math.max(-4.2, Math.min(4.2, vx)); vy = Math.max(-4.5, Math.min(5.0, vy));
     if (combo > 1 && (ct -= (1 / 60) * dt) <= 0) combo = 1;
-    vy += gr.v * dt; y += vy * dt; x += vx * dt; vx *= 0.992;
-    sv = (sv + (1.0 - sq) * 0.28) * 0.78; sq = Math.max(0.42, Math.min(1.65, sq + sv));
+    vy += gr.v * dt; y += vy * dt; x += vx * dt; vx *= 0.992; sv = (sv + (1.0 - sq) * 0.28) * 0.78; sq = Math.max(0.42, Math.min(1.65, sq + sv));
     rx = (r * 2.0) / Math.sqrt(sq); ry = r * sq;
-
     if (x - rx <= 0) { const ix = Math.abs(vx); x = rx; vx = ix * bnc; if (ix > 0.3) sv += Math.min(0.5, ix * it.s); if (ix > 0.6) { burst(1, y, Math.floor(ix * 5), 3); sfx('hit'); } }
     else if (x + rx >= W - 1) { const ix = Math.abs(vx); x = W - 1 - rx; vx = -ix * bnc; if (ix > 0.3) sv += Math.min(0.5, ix * it.s); if (ix > 0.6) { burst(W - 2, y, Math.floor(ix * 5), 3); sfx('hit'); } }
     if (y - ry <= 0) { const iy = Math.abs(vy); y = ry; vy = iy * bnc; if (iy > 0.3) sv -= Math.min(0.5, iy * it.s); if (iy > 0.6) sfx('hit'); }
-    if (y + ry >= GY) {
-      const iy = Math.abs(vy); y = GY - ry; vy = -iy * bnc; vx *= 0.92;
-      if (iy > 0.45) sv -= Math.min(0.55, iy * it.s * 1.1);
-      if (iy > 0.7) { burst(x, GY - 1, Math.floor(iy * 6), 6); sfx('hit'); }
-      if (Math.abs(vy) < 0.28) vy = 0;
-    }
+    if (y + ry >= GY) { const iy = Math.abs(vy); y = GY - ry; vy = -iy * bnc; vx *= 0.92; if (iy > 0.45) sv -= Math.min(0.55, iy * it.s * 1.1); if (iy > 0.7) { burst(x, GY - 1, Math.floor(iy * 6), 6); sfx('hit'); } if (Math.abs(vy) < 0.28) vy = 0; }
     if (vy === 0) vx *= 0.96;
     if (((x - tx) / (rx + 4.5)) ** 2 + ((y - ty) / (ry + 2.5)) ** 2 <= 1.0) {
       const pts = 100 * combo; score += pts; combo = Math.min(10, combo + 1); ct = 4.0; sv += 0.25;
       if (score > best) { best = score; localStorage.setItem('hf_best', best); }
       sfx('coin', combo); pops.push({x: tx, y: ty - 2, txt: `+${pts}!`, life: 42}); wave = {x: tx, y: ty, r: 1.0}; burst(tx, ty, 22, 4);
-      tx = 22 + Math.random() * (W - 44); ty = 9 + Math.random() * (GY - 16);
+      tx = 18 + Math.random() * (W - 36); ty = 10 + Math.random() * (GY - 17);
     }
   }
-
-  const cBuf = new Array(W * H).fill(' '), aBuf = new Uint8Array(W * H);
-  const rm = RAINS[ri].v;
+  const cBuf = new Array(W * H).fill(' '), aBuf = new Uint8Array(W * H), rm = RAINS.at(ri).v;
   if (rm > 0) {
     for (let col = 0; col < W; col++) {
       drops[col] = drops[col] <= H + 11 ? drops[col] + spds[col] * rm * dt : Math.floor(Math.random() * -8 - 1);
       if (Math.random() < 0.25) grid[Math.floor(Math.random() * GY)][col] = Math.random() > 0.5 ? '1' : '0';
       const hd = Math.floor(drops[col]);
-      for (let k = 0; k < 12; k++) {
-        const py = hd - k;
-        if (py >= 0 && py < GY) { cBuf[py * W + col] = grid[py][col]; aBuf[py * W + col] = k === 0 ? 7 : (k < 4 ? 3 : (k < 8 ? 2 : 1)); }
-      }
+      for (let k = 0; k < 12; k++) { const py = hd - k; if (py >= 0 && py < GY) { cBuf[py * W + col] = grid[py][col]; aBuf[py * W + col] = k === 0 ? 7 : (k < 4 ? 3 : (k < 8 ? 2 : 1)); } }
     }
   }
   for (let px = 0; px < W; px++) { cBuf[GY * W + px] = grid[GY][px]; aBuf[GY * W + px] = 3; }
-
   const cw = Math.max(1.2, Math.abs(Math.cos(tick * 0.09)) * 4.5);
-  for (let dy = -2; dy <= 2; dy++) {
-    for (let dx = -5; dx <= 5; dx++) {
-      const cx = Math.floor(tx) + dx, cy = Math.floor(ty) + dy;
-      if ((dx / cw) ** 2 + (dy / 2.4) ** 2 <= 1.0 && cx >= 1 && cx < W - 1 && cy >= 1 && cy < GY) {
-        cBuf[cy * W + cx] = (dx === 0 && dy === 0) ? '$' : grid[cy][cx];
-        aBuf[cy * W + cx] = (dx === 0 && Math.abs(dy) <= 1) ? 7 : 4;
-      }
-    }
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -5; dx <= 5; dx++) {
+    const cx = Math.floor(tx) + dx, cy = Math.floor(ty) + dy;
+    if ((dx / cw) ** 2 + (dy / 2.4) ** 2 <= 1.0 && cx >= 1 && cx < W - 1 && cy >= 1 && cy < GY) { cBuf[cy * W + cx] = (dx === 0 && dy === 0) ? '$' : grid[cy][cx]; aBuf[cy * W + cx] = (dx === 0 && Math.abs(dy) <= 1) ? 7 : 4; }
   }
   if (wave) {
     wave.r += 0.85 * dt;
-    for (let a = 0; a < 360; a += 12) {
-      const wx = Math.floor(wave.x + Math.cos(a * 0.0174) * wave.r * 2.0), wy = Math.floor(wave.y + Math.sin(a * 0.0174) * wave.r);
-      if (wx >= 1 && wx < W - 1 && wy >= 1 && wy < GY) { cBuf[wy * W + wx] = '.'; aBuf[wy * W + wx] = 4; }
-    }
+    for (let a = 0; a < 360; a += 12) { const wx = Math.floor(wave.x + Math.cos(a * 0.0174) * wave.r * 2.0), wy = Math.floor(wave.y + Math.sin(a * 0.0174) * wave.r); if (wx >= 1 && wx < W - 1 && wy >= 1 && wy < GY) { cBuf[wy * W + wx] = '.'; aBuf[wy * W + wx] = 4; } }
     if (wave.r > 12) wave = null;
   }
-
-  const x0 = Math.max(0, Math.floor(x - rx * 1.25)), x1 = Math.min(W - 1, Math.floor(x + rx * 1.25));
-  const y0 = Math.max(0, Math.floor(y - ry * 1.5)), y1 = Math.min(GY - 1, Math.floor(y + ry * 1.15));
-  const irx = 1 / rx, iry = 1 / ry;
-  for (let py = y0; py <= y1; py++) {
-    for (let px = x0; px <= x1; px++) {
-      let at = 0, cd = grid[py][px];
-      if (it.t === 'apple' || it.t === 'pear') {
-        if (px >= x - 1.2 && px <= x + 1.8 && py >= y - ry - r * 0.42 && py <= y - ry + 0.3 && Math.abs((px - x) - (py - (y - ry)) * -0.4) < 1.1) at = 5;
-        else if (((px - (x + r * 0.7)) / (r * 0.6)) ** 2 + ((py - (y - ry - r * 0.24)) / (r * 0.18)) ** 2 <= 1.0) at = 6;
-      }
-      if (at === 0) {
-        const nx = (px - x) * irx, ny = (py - y) * iry;
-        let nxs = nx, d2 = 2;
-        if (it.t === 'apple') { nxs = nx / (1 - 0.15 * ny); d2 = nxs * nxs + (ny + (ny < 0 ? 0.24 * Math.exp(-nxs * nxs * 6) : 0)) ** 2; }
-        else if (it.t === 'pear') { nxs = nx / (ny < 0 ? 0.62 : 0.62 + 0.55 * ny); d2 = nxs * nxs + ny * ny; }
-        else if (it.t === 'lemon') { nxs = nx * 0.78; d2 = nxs * nxs + (ny * (1 + 0.45 * nxs * nxs)) ** 2; }
-        else if (it.t === 'melon') { nxs = nx * 0.88; d2 = nxs * nxs + ny * ny; }
-        else { d2 = nxs * nxs + ny * ny; }
-        if (d2 <= 1.0) {
-          const df = Math.max(0, nxs * -0.55 + ny * -0.65 + Math.sqrt(1 - d2) * 0.52);
-          at = it.t === 'melon' ? ((Math.sin(nxs * 11 + ny * 2.5) > 0.15 ? 12 : 8) + Math.min(3, Math.floor(df * 4))) : (8 + Math.min(7, Math.floor(df * 8)));
-          if (Math.random() < 0.35) cd = cd === '0' ? '1' : '0';
-        }
-      }
-      if (at) { cBuf[py * W + px] = cd; aBuf[py * W + px] = at; }
+  const x0 = Math.max(0, Math.floor(x - rx * 1.25)), x1 = Math.min(W - 1, Math.floor(x + rx * 1.25)), y0 = Math.max(0, Math.floor(y - ry * 1.5)), y1 = Math.min(GY - 1, Math.floor(y + ry * 1.15)), irx = 1 / rx, iry = 1 / ry;
+  for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+    let at = 0, cd = grid[py][px];
+    if (it.t === 'apple' || it.t === 'pear') {
+      if (px >= x - 1.2 && px <= x + 1.8 && py >= y - ry - r * 0.42 && py <= y - ry + 0.3 && Math.abs((px - x) - (py - (y - ry)) * -0.4) < 1.1) at = 5;
+      else if (((px - (x + r * 0.7)) / (r * 0.6)) ** 2 + ((py - (y - ry - r * 0.24)) / (r * 0.18)) ** 2 <= 1.0) at = 6;
     }
-  }
-
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.05 * dt; p.life -= dt;
-    if (p.life <= 0) { parts.splice(i, 1); continue; }
-    const px = Math.floor(p.x), py = Math.floor(p.y);
-    if (px >= 1 && px < W - 1 && py >= 1 && py < GY) { cBuf[py * W + px] = '01*+'.charAt(Math.floor(Math.random() * 4)); aBuf[py * W + px] = p.col; }
-  }
-  for (let i = pops.length - 1; i >= 0; i--) {
-    const p = pops[i]; p.y -= 0.12 * dt; p.life -= dt;
-    if (p.life <= 0) { pops.splice(i, 1); continue; }
-    const py = Math.floor(p.y);
-    if (py >= 1 && py < GY) {
-      for (let j = 0; j < p.txt.length; j++) {
-        const px = Math.floor(p.x) - Math.floor(p.txt.length / 2) + j;
-        if (px >= 1 && px < W - 1) { cBuf[py * W + px] = p.txt.charAt(j); aBuf[py * W + px] = 7; }
-      }
+    if (at === 0) {
+      const nx = (px - x) * irx, ny = (py - y) * iry; let nxs = nx, d2 = 2;
+      if (it.t === 'apple') { nxs = nx / (1 - 0.15 * ny); d2 = nxs * nxs + (ny + (ny < 0 ? 0.24 * Math.exp(-nxs * nxs * 6) : 0)) ** 2; }
+      else if (it.t === 'pear') { nxs = nx / (ny < 0 ? 0.62 : 0.62 + 0.55 * ny); d2 = nxs * nxs + ny * ny; }
+      else if (it.t === 'lemon') { nxs = nx * 0.78; d2 = nxs * nxs + (ny * (1 + 0.45 * nxs * nxs)) ** 2; }
+      else if (it.t === 'melon') { nxs = nx * 0.88; d2 = nxs * nxs + ny * ny; } else { d2 = nxs * nxs + ny * ny; }
+      if (d2 <= 1.0) { const df = Math.max(0, nxs * -0.55 + ny * -0.65 + Math.sqrt(1 - d2) * 0.52); at = it.t === 'melon' ? ((Math.sin(nxs * 11 + ny * 2.5) > 0.15 ? 12 : 8) + Math.min(3, Math.floor(df * 4))) : (8 + Math.min(7, Math.floor(df * 8))); if (Math.random() < 0.35) cd = cd === '0' ? '1' : '0'; }
     }
+    if (at) { cBuf[py * W + px] = cd; aBuf[py * W + px] = at; }
   }
-
-  const filled = combo > 1 ? Math.floor((ct / 4.0) * 10) : 0;
-  const cb = '#'.repeat(filled) + '-'.repeat(10 - filled);
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.05 * dt; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; } const px = Math.floor(p.x), py = Math.floor(p.y); if (px >= 1 && px < W - 1 && py >= 1 && py < GY) { cBuf[py * W + px] = '01*+'.charAt(Math.floor(Math.random() * 4)); aBuf[py * W + px] = p.col; } }
+  for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.y -= 0.12 * dt; p.life -= dt; if (p.life <= 0) { pops.splice(i, 1); continue; } const py = Math.floor(p.y); if (py >= 1 && py < GY) for (let j = 0; j < p.txt.length; j++) { const px = Math.floor(p.x) - Math.floor(p.txt.length / 2) + j; if (px >= 1 && px < W - 1) { cBuf[py * W + px] = p.txt.charAt(j); aBuf[py * W + px] = 7; } } }
+  const filled = combo > 1 ? Math.floor((ct / 4.0) * 10) : 0, cb = '#'.repeat(filled) + '-'.repeat(10 - filled);
   drawBox(cBuf, aBuf, 2, 1, [`SCORE : ${String(score).padStart(6, '0')} | BEST: ${String(best).padStart(6, '0')}`, `COMBO : x${String(combo).padEnd(2, ' ')} [${cb}]`], 'NET.SCORE');
-  drawBox(cBuf, aBuf, W - 43, 1, [`FRUIT: ${it.n.padEnd(7, ' ')} | GRAV: ${gr.n.padEnd(6, ' ')} | ${String(fps).padStart(2, ' ')} FPS`, '[WASD] Move [F] Fruit [Tab] Config'], 'SYS.STATUS');
-
+  const statY = W < 85 ? 5 : 1, statX = W < 85 ? 2 : W - 43;
+  drawBox(cBuf, aBuf, statX, statY, [`FRUIT: ${it.n.padEnd(7, ' ')} | GRAV: ${gr.n.padEnd(6, ' ')} | ${String(fps).padStart(2, ' ')} FPS`, '[WASD/TOUCH] Move [Tab/Tap] Config'], 'SYS.STATUS');
   if (mo) {
-    const opts = Array.of(
-      `FRUIT      : < ${it.n.padStart(8).padEnd(12)} >`,
-      `GRAVITY    : < ${gr.n.padStart(8).padEnd(12)} >`,
-      `BOUNCINESS : < ${(Math.round(bm * 100) + '%').padStart(8).padEnd(12)} >`,
-      `MATRIX RAIN: < ${RAINS[ri].n.padStart(8).padEnd(12)} >`
-    );
-    const boxLines = Array(0);
-    for (let i = 0; i < opts.length; i++) boxLines.push((i === ms ? ' > ' : '   ') + opts[i]);
+    const opts = Array.of(`FRUIT      : < ${it.n.padStart(8).padEnd(12)} >`, `GRAVITY    : < ${gr.n.padStart(8).padEnd(12)} >`, `BOUNCINESS : < ${(Math.round(bm * 100) + '%').padStart(8).padEnd(12)} >`, `MATRIX RAIN: < ${RAINS.at(ri).n.padStart(8).padEnd(12)} >`);
+    const boxLines = Array(0); for (let i = 0; i < opts.length; i++) boxLines.push((i === ms ? ' > ' : '   ') + opts[i]);
     boxLines.push('  [W/S] Select [A/D] Set [Tab] Back');
     drawBox(cBuf, aBuf, Math.floor((W - 40) / 2), Math.floor((H - 9) / 2), boxLines, 'SYS.CONFIG');
   }
-
   ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, cvs.width, cvs.height);
-  ctx.font = 'bold 15px Consolas, "Courier New", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.font = `bold ${CH - 1}px Consolas, "Courier New", monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   const fullPal = BASE.concat(PALS[it.t]);
-  for (let py = 0; py < H; py++) {
-    const off = py * W, Ypx = py * CH;
-    for (let px = 0; px < W; px++) { const at = aBuf[off + px]; if (at !== 0) { ctx.fillStyle = fullPal[at]; ctx.fillText(cBuf[off + px], px * CW, Ypx); } }
-  }
-
-  frames++;
-  if (now - tf >= 500) { fps = Math.round((frames * 1000) / (now - tf)); frames = 0; tf = now; }
+  for (let py = 0; py < H; py++) { const off = py * W, Ypx = py * CH; for (let px = 0; px < W; px++) { const at = aBuf[off + px]; if (at !== 0) { ctx.fillStyle = fullPal[at]; ctx.fillText(cBuf[off + px], px * CW, Ypx); } } }
+  frames++; if (now - tf >= 500) { fps = Math.round((frames * 1000) / (now - tf)); frames = 0; tf = now; }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

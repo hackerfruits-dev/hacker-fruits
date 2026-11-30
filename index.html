@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <title>HACKER FRUITS</title>
 <style>*{margin:0;padding:0;overflow:hidden;background:#000;touch-action:none}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas><script>
@@ -76,6 +80,10 @@ window.addEventListener('keyup', e => { keys[e.code] = false; });
 let touchPt = null;
 cvs.addEventListener('touchstart', e => {
   e.preventDefault(); const t = e.changedTouches.item(0), gx = t.clientX / CW, gy = t.clientY / CH;
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+
   if (gy < 10 && gx > W - 45) { mo = !mo; sfx('ui'); return; }
   if (mo) {
     if (gy < H / 2 - 2) { ms = (ms + 3) % 4; sfx('ui'); } else if (gy > H / 2 + 2) { ms = (ms + 1) % 4; sfx('ui'); }
